@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Admin - Nuevo Libro{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h3>Agregar nuevo libro al catálogo</h3>
+
+  <form method="post" class="mt-3">
+
+    <div class="mb-3">
+      <label class="form-label">ISBN</label>
+      <input type="text" name="isbn" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Título</label>
+      <input type="text" name="titulo" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Autor</label>
+      <input type="text" name="autor" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Categoría</label>
+      <input type="text" name="categoria" class="form-control">
+    </div>
+
+    <div class="mb-3">
+    <label class="form-label">Portada (elige una imagen del sistema)</label>
+
+    <div class="d-flex gap-3 align-items-start">
+        <select name="portada" id="portada_select" class="form-select" style="max-width:420px;">
+        <option value="">-- Sin portada --</option>
+        {% for p in portadas %}
+            <option value="{{ p }}">{{ p }}</option>
+        {% endfor %}
+        </select>
+
+        <div>
+        <img id="preview_portada" src="{{ url_for('static', filename='portadas/no_disponible.png') }}"
+            alt="Preview portada"
+            style="height:120px; object-fit:cover; border:1px solid #ddd; padding:2px;">
+        </div>
+    </div>
+    </div>
+
+    <script>
+    (function(){
+    const select = document.getElementById('portada_select');
+    const preview = document.getElementById('preview_portada');
+
+    select.addEventListener('change', function(){
+        const val = this.value;
+        if(!val){
+        preview.src = "{{ url_for('static', filename='portadas/no_disponible.png') }}";
+        return;
+        }
+        preview.src = "{{ url_for('static', filename='portadas/') }}" + val;
+    });
+    })();
+    </script>
+
+    <button type="submit" class="btn btn-success">
+      Guardar libro
+    </button>
+
+    <a href="{{ url_for('admin_catalogo') }}" class="btn btn-secondary">
+      Cancelar
+    </a>
+
+  </form>
+</div>
+{% endblock %}

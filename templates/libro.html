@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="text-center">
+
+  {% set img_path = "portadas/" ~ libro.portada ~ "" %}
+  {% set img_fallback = url_for('static', filename='portadas/no_disponible.png') %}
+
+  <img src="{{ url_for('static', filename=img_path) }}"
+       class="img-fluid mb-4"
+       style="max-height:300px; object-fit:contain;"
+       onerror="this.onerror=null;this.src='{{ img_fallback }}';">
+
+  <h2>{{ libro.titulo }}</h2>
+  <p class="text-muted">{{ libro.autor }}</p>
+  <p><strong>ISBN:</strong> {{ libro.isbn }}</p>
+  <p><strong>Copias disponibles:</strong> {{ disponibles }}</p>
+
+  <!-- ===== VALORACIÓN PROMEDIO ===== -->
+  {% set avg = (libro.valoracionPromedio if libro.valoracionPromedio is defined else 0.0) | float %}
+  <p>
+    <strong>Valoración:</strong>
+    {% for i in range(1,6) %}
+      {% if i <= avg|int %}
+        <span style="color:#f2b01e;">★</span>
+      {% else %}
+        <span style="color:#ccc;">☆</span>
+      {% endif %}
+    {% endfor %}
+    {{ avg }}/5
+  </p>
+
+  {% if usuario %}
+    <hr>
+    <h5>Tu valoración</h5>
+
+    <!-- Form para enviar valoración (se submit automáticamente al clicar una estrella) -->
+    <form id="form-valorar" method="post" action="{{ url_for('valorar_libro', isbn=libro.isbn) }}">
+      <input type="hidden" name="puntuacion" id="puntuacion_input" value="{{ usuario_valoracion or 0 }}">
+
+      <div id="stars_user" style="font-size:1.5rem; display:inline-block;">
+        {% for i in range(1,6) %}
+          <span class="star" data-value="{{ i }}" role="button" aria-label="{{ i }} estrellas" tabindex="0"
+                style="cursor:pointer; color:#ccc; padding:0 4px; font-size:1.6rem;">★</span>
+        {% endfor %}
+      </div>
+
+      <!-- Nota: botón eliminado (submit automático al click en estrella) -->
+    </form>
+
+    <script>
+      (function(){
+        const stars = Array.from(document.querySelectorAll('#stars_user .star'));
+        const input = document.getElementById('puntuacion_input');
+        const form = document.getElementById('form-valorar');
+
+        let selected = parseInt(input.value) || 0;
+
+        function render(sel){
+          stars.forEach(s=>{
+            const v = parseInt(s.dataset.value);
+            s.style.color = (v <= sel) ? '#f2b01e' : '#ccc';
+          });
+        }
+
+        // render inicial con la valoración del usuario (si existe)
+        render(selected);
+
+        // evento: hover para previews y mouseout para volver al seleccionado
+        stars.forEach(s=>{
+          s.addEventListener('mouseover', () => {
+            render(parseInt(s.dataset.value));
+          });
+          s.addEventListener('mouseout', () => {
+            render(selected);
+          });
+
+          // click: set valor y enviar formulario inmediatamente
+          s.addEventListener('click', () => {
+            selected = parseInt(s.dataset.value);
+            input.value = selected;
+            render(selected);
+
+            // submit form — hacemos submit normal (no AJAX)
+            form.submit();
+          });
+
+          // accesibilidad teclado: Enter o Space actúan como click
+          s.addEventListener('keydown', (ev) => {
+            if(ev.key === 'Enter' || ev.key === ' '){
+              ev.preventDefault();
+              selected = parseInt(s.dataset.value);
+              input.value = selected;
+              render(selected);
+              form.submit();
+            }
+          });
+        });
+      })();
+    </script>
+
+  {% endif %}
+
+  {% if usuario %}
+    {% if disponibles > 0 %}
+      <a href="{{ url_for('reservar_por_isbn', isbn=libro.isbn) }}"
+         class="btn btn-primary mt-3">
+         Reservar copia
+      </a>
+    {% else %}
+      <button class="btn btn-secondary mt-3" disabled>
+        No disponible
+      </button>
+    {% endif %}
+  {% endif %}
+
+</div>
+
+<hr class="my-4">
+
+<h4>Comentarios</h4>
+
+{% if comentarios %}
+  <div class="list-group">
+  {% for c in comentarios %}
+    <div class="list-group-item text-start">
+
+      <div class="d-flex w-100 justify-content-between align-items-start">
+        <div>
+          <strong>{{ c.usuarioNombre }}</strong>
+          <small class="text-muted ms-2">{{ c.fecha }}</small>
+        </div>
+
+        <div class="d-flex gap-2 align-items-center">
+          <small class="text-muted">👍 {{ c.votosPositivos }} · 👎 {{ c.votosNegativos }}</small>
+
+          {% if usuario and (usuario.rol == 'bibliotecario' or usuario.codigo == c.codigoUsuario) %}
+            <!-- form de borrado: interceptado por JS para mostrar modal -->
+            <form id="form-{{ c.id }}"
+                  method="post"
+                  action="{{ url_for('borrar_comentario', id_comentario=c.id) }}"
+                  style="display:inline;">
+            <form method="post"
+                  action="{{ url_for('borrar_comentario', id_comentario=c.id) }}"
+                  class="delete-form"
+                  data-comment-id="{{ c.id }}"
+                  style="display:inline;">
+
+                <button type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirmDeleteModal"
+                        data-form-id="form-{{ c.id }}">
+                    Borrar comentario
+                </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <p class="mt-2 mb-0" style="text-align:left;">
+        {{ c.texto }}
+      </p>
+
+      <div class="mt-2">
+        <a href="{{ url_for('votar_comentario', id_comentario=c.id, tipo='up') }}" class="btn btn-sm btn-outline-success">+</a>
+        <a href="{{ url_for('votar_comentario', id_comentario=c.id, tipo='down') }}" class="btn btn-sm btn-outline-danger">-</a>
+      </div>
+
+    </div>
+  {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No hay comentarios aún.</p>
+{% endif %}
+
+{% if usuario %}
+  <hr class="my-4">
+
+  <h5>Agregar comentario</h5>
+
+  <form method="POST">
+      <div class="mb-3">
+          <textarea name="comentario"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Escribe tu comentario..."
+                    required></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+          Publicar comentario
+      </button>
+  </form>
+{% else %}
+  <p class="text-muted mt-3">
+      Debes iniciar sesión para comentar.
+  </p>
+{% endif %}
+
+<!-- ===== Modal de confirmación para borrar comentario ===== -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmar eliminación</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        ¿Estás seguro que quieres borrar este comentario?
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+          Sí, borrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    let formToSubmit = null;
+
+    const modal = document.getElementById("confirmDeleteModal");
+
+    modal.addEventListener("show.bs.modal", function(event) {
+        const button = event.relatedTarget;
+        const formId = button.getAttribute("data-form-id");
+        formToSubmit = document.getElementById(formId);
+    });
+
+    document.getElementById("confirmDeleteBtn").addEventListener("click", function() {
+        if (formToSubmit) {
+            formToSubmit.submit();
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

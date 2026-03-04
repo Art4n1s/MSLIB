@@ -1,0 +1,26 @@
+id,isbn,titulo,autor,categoria,portada,disponibilidad
+2,978-2-2,Free BSD,Autor B,CBS02,freebsd.jpg,True
+3,12313,Ecuaciones diferenciales con aplicaciones de modelado,Dennis G.Zill,Matemáticas,portada ec.d.jpg,True
+4,0301,Física Universitaria (Volumen 2),Sears · Zemansky,BFI03,portada f.universitaria vol2.jpg,True
+5,0302,Física General lll,Humberto Asmat,BFI03,portada fisica general 3.jpg,True
+6,0303,Electromagnetismo,Jesús Fraile Mora,BFI03,portada electromagnetismo.jpg,True
+7,0304,Problemas Propuestos y Resueltos de Electromagnetismo,Rodrigo Chi Durán,BFI03,portada electro chi duran.jpg,True
+8,1501,Estructura de datos,Oswaldo Cairo,BMA15,portada estructura de datos.jpg,True
+9,1502,"Fundamentos de programación, algoritmo y estructura de datos y objetos",Luis Joyanes Aguilar,BMA15,portada fundamentos de programacion.jpg,True
+10,1001,Estadística y diseño de experimentos,Cecilia Ríos Varillas,BMA10,portada Estadística y diseño de experimentos.jpg,True
+11,1002,Probabilidad e inferencia estadística,"Moya, S.",BMA10,portada probabilidad e inferencia estadística.jpg,True
+12,0101,Principios de economía,"Mankiw, N. G.",BEG01,portada principios de economía.jpg,True
+13,0102,Introducción a la economía,"Krugman, P",BEG01,portada introduccion a la economia.jpg,True
+14,0103,Microeconomía,"Krugman, P",BEG01,portada microeconomia.jpg,True
+15,42001,Circuitos eléctricos,"Dorf, Svoboda",EE420,portada circuitos electricos.jpg,True
+16,42002,Análisis básico de circuitos eléctricos,James W. Nilsson,EE420,porta analisis de circuitos electricos.jpg,True
+17,978-001,Calculo una variable,"George B. Thomas, Jr",BMA01,default.jpg,True
+18,978-001,Calculo una variable,"George B. Thomas, Jr",BMA01,default.jpg,True
+19,978-001,Calculo una variable,"George B. Thomas, Jr",BMA01,default.jpg,True
+20,978-001-B,Matematicas I calculo diferencial,Ron Larson,BMA01,default.jpg,True
+21,978-001-B,Matematicas I calculo diferencial,Ron Larson,BMA01,default.jpg,True
+22,978-002,Fisica Vol.I Mecanica,Alonso Finn,BFI01,default.jpg,True
+23,978-002,Fisica Vol.I Mecanica,Alonso Finn,BFI01,default.jpg,True
+24,978-002-B,Fisica universitaria volumen 1,Sears Zemansky,BFI01,default.jpg,True
+25,978-002-B,Fisica universitaria volumen 1,Sears Zemansky,BFI01,default.jpg,True
+26,978-003,Algebra lineal,Eduardo Espinoza Ramos,BMA03,default.jpg,True

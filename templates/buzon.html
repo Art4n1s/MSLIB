@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Buzón{% endblock %}
+
+{% block content %}
+<h3>Buzón</h3>
+
+{% if mensajes %}
+  {% for m in mensajes %}
+    <div class="alert alert-info">
+      <strong>{{ m.fecha }}</strong><br>
+      {{ m.texto }}
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-secondary">
+    No tienes notificaciones.
+  </div>
+{% endif %}
+
+{% endblock %}

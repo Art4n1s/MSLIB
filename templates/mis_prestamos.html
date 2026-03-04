@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="text-center mb-4">Mis préstamos</h3>
+
+{% if prestamos %}
+  <ul class="list-group">
+  {% for p in prestamos %}
+    <li class="list-group-item">
+      {{ p.titulo }} —
+      <small class="text-muted">
+        Devuelve antes del {{ p.fechaFin }}
+      </small>
+    </li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-center text-muted">
+    No tienes préstamos activos.
+  </p>
+{% endif %}
+
+{% endblock %}

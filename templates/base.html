@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Biblioteca{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* VARIABLES GLOBALES */
+    :root {
+      --bs-primary: #1b2a47; /* Azul Noche Académico */
+      --bs-primary-rgb: 27, 42, 71;
+      --bs-secondary: #8c7b68; /* Tono arena/pergamino oscuro */
+      --bs-body-bg: #fbfaf8; /* Fondo general cálido muy sutil */
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #333;
+    }
+
+    h1, h2, h3, h4, h5, .navbar-brand {
+      font-family: 'Merriweather', serif;
+      color: #1b2a47;
+      font-weight: 700;
+    }
+
+    /* NAVBAR PERSONALIZADO */
+    .navbar {
+      background-color: #1b2a47 !important;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 1rem 0;
+    }
+    .navbar-brand {
+      color: #fff !important;
+      font-size: 1.4rem;
+      letter-spacing: 0.5px;
+    }
+    .nav-link {
+      color: rgba(255,255,255,0.8) !important;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-link:hover {
+      color: #dfcdba !important; /* Dorado sutil al pasar el mouse */
+    }
+    .navbar-text-greeting {
+      color: #dfcdba;
+    }
+
+    /* BOTONES */
+    .btn-primary {
+      background-color: var(--bs-primary);
+      border-color: var(--bs-primary);
+    }
+    .btn-primary:hover {
+      background-color: #131e33;
+      border-color: #131e33;
+    }
+    .btn-outline-secondary {
+      color: #8c7b68;
+      border-color: #8c7b68;
+    }
+    .btn-outline-secondary:hover {
+      background-color: #8c7b68;
+      color: #fff;
+    }
+
+    /* TARJETAS DE LIBROS (Efecto Hover) */
+    .card {
+      border: none;
+      border-radius: 12px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      background-color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+    }
+    .card-img-top {
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    /* TABLAS */
+    .table {
+      background-color: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .table thead th {
+      background-color: #f1efe9;
+      color: #1b2a47;
+      border-bottom: 2px solid #e0ddd5;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark mb-4">
+  <div class="container d-flex align-items-center">
+
+    <a class="navbar-brand" href="{{ url_for('home') }}">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-book-half me-2 mb-1" viewBox="0 0 16 16">
+        <path d="M8.5 2.687c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783"/>
+      </svg>
+      MSLIB
+    </a>
+
+    {% if usuario %}
+      {% if usuario.rol == "bibliotecario" %}
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_reservas_activas') }}">Reservas</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_prestamos_activas') }}">Préstamos</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_prestar') }}">Prestar Libro</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_catalogo') }}">Catálogo</a></li>
+        </ul>
+      {% else %}
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('mis_reservas') }}">Mis reservas</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('mis_prestamos') }}">Mis préstamos</a></li>
+        </ul>
+      {% endif %}
+    {% endif %}
+
+    <div class="d-flex align-items-center gap-3 ms-auto">
+      {% if usuario %}
+        <span class="navbar-text-greeting fw-semibold">
+          ¡Hola, {{ usuario.nombre }}!
+        </span>
+        <div class="btn-group">
+          <a class="btn btn-outline-light btn-sm" href="{{ url_for('perfil') }}">Perfil</a>
+          <a class="btn btn-outline-light btn-sm" href="{{ url_for('ver_buzon') }}">Buzón</a>
+        </div>
+        <a class="btn btn-danger btn-sm shadow-sm" href="{{ url_for('logout') }}">Salir</a>
+      {% else %}
+        <a class="btn btn-light btn-sm fw-bold text-primary" href="{{ url_for('login_form') }}">Iniciar sesión</a>
+      {% endif %}
+    </div>
+
+  </div>
+</nav>
+
+<div class="container mb-5">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert" style="border-left: 5px solid #1b2a47;">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Confirmar acción</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p id="confirmText">¿Estás seguro?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" id="confirmSubmit" class="btn btn-danger">Sí, confirmar</button>
+        </div>
+      </div>
+    </div>
+</div>
+
+<script>
+(function(){
+  const modalEl = document.getElementById('confirmModal');
+  const bootstrapModal = new bootstrap.Modal(modalEl);
+  let targetForm = null;
+
+  document.addEventListener('click', function(e){
+    const delBtn = e.target.closest('.btn-confirm-delete');
+    if(delBtn){
+      e.preventDefault();
+      const form = delBtn.closest('form');
+      targetForm = form;
+      const title = delBtn.dataset.title || 'este elemento';
+      document.getElementById('confirmText').innerHTML = `¿Confirmas eliminar <strong>"${title}"</strong>? Esta acción no se puede deshacer.`;
+      bootstrapModal.show();
+      return;
+    }
+
+    const cancelResBtn = e.target.closest('.btn-confirm-cancel-reserva');
+    if(cancelResBtn){
+      e.preventDefault();
+      const form = cancelResBtn.closest('form');
+      targetForm = form;
+      const title = cancelResBtn.dataset.title || 'esta reserva';
+      document.getElementById('confirmText').innerHTML = `¿Confirmas cancelar <strong>${title}</strong>?`;
+      bootstrapModal.show();
+      return;
+    }
+
+    const prestBtn = e.target.closest('.btn-confirm-prestamo');
+    if(prestBtn){
+      e.preventDefault();
+      const form = prestBtn.closest('form');
+      targetForm = form;
+      const title = prestBtn.dataset.title || 'este préstamo';
+      document.getElementById('confirmText').innerHTML = `¿Confirmas marcar como devuelto <strong>${title}</strong>?`;
+      bootstrapModal.show();
+      return;
+    }
+  });
+
+  document.getElementById('confirmSubmit').addEventListener('click', function(){
+    if(!targetForm){
+      bootstrapModal.hide();
+      return;
+    }
+    targetForm.submit();
+    bootstrapModal.hide();
+  });
+})();
+</script>
+</body>
+<!-- Modal confirmación genérico -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmar acción</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmText">¿Estás seguro?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" id="confirmSubmit" class="btn btn-danger">Sí, confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // delegación: funciona aunque los botones estén generados dinámicamente
+  const modalEl = document.getElementById('confirmModal');
+  const bootstrapModal = new bootstrap.Modal(modalEl);
+  let targetForm = null;
+
+  document.addEventListener('click', function(e){
+    // botón genérico para eliminar (libro)
+    const delBtn = e.target.closest('.btn-confirm-delete');
+    if(delBtn){
+      e.preventDefault();
+      // Buscar el form más cercano y fijar su action (por seguridad usamos action del form)
+      const form = delBtn.closest('form');
+      targetForm = form;
+      const title = delBtn.dataset.title || 'este elemento';
+      document.getElementById('confirmText').textContent =
+        `¿Confirmas eliminar "${title}"? Esta acción no se puede deshacer.`;
+      bootstrapModal.show();
+      return;
+    }
+
+    // botón para cancelar reserva (clase btn-confirm-cancel-reserva)
+    const cancelResBtn = e.target.closest('.btn-confirm-cancel-reserva');
+    if(cancelResBtn){
+      e.preventDefault();
+      const form = cancelResBtn.closest('form');
+      targetForm = form;
+      const title = cancelResBtn.dataset.title || 'esta reserva';
+      document.getElementById('confirmText').textContent =
+        `¿Confirmas cancelar ${title}?`;
+      bootstrapModal.show();
+      return;
+    }
+
+    // botón para marcar préstamo (clase btn-confirm-prestamo)
+    const prestBtn = e.target.closest('.btn-confirm-prestamo');
+    if(prestBtn){
+      e.preventDefault();
+      const form = prestBtn.closest('form');
+      targetForm = form;
+      const title = prestBtn.dataset.title || 'este préstamo';
+      document.getElementById('confirmText').textContent =
+        `¿Confirmas marcar como devuelto ${title}?`;
+      bootstrapModal.show();
+      return;
+    }
+  });
+
+  document.getElementById('confirmSubmit').addEventListener('click', function(){
+    if(!targetForm){
+      bootstrapModal.hide();
+      return;
+    }
+    // submit del formulario (POST)
+    targetForm.submit();
+    bootstrapModal.hide();
+  });
+})();
+</script>
+</html>

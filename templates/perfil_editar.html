@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Editar perfil{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-10">
+
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Modificar mis datos</h5>
+      </div>
+
+      <div class="card-body">
+        <form id="form-editar" method="post">
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label">Nombre</label>
+              <input type="text" name="nombre" class="form-control" value="{{ usuario.nombre }}" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Correo</label>
+              <input type="email" name="correo" class="form-control" value="{{ usuario.email }}" required>
+            </div>
+          </div>
+
+          <hr>
+
+          <h6 class="mb-3">Selecciona tus cursos</h6>
+
+          <!-- SELECT DE CICLOS -->
+          <div class="mb-3">
+            <label class="form-label">Ciclo</label>
+            <select class="form-select" id="selectorCiclo">
+              {% for i in range(1,13) %}
+                <option value="{{ i }}">Ciclo {{ i }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- CONTENEDOR DE CURSOS -->
+          <div id="coursesContainer" class="mb-3">
+            {% for ciclo, cursos in cursos_por_ciclo.items() %}
+              <div class="courses-grid" data-ciclo="{{ ciclo }}" style="display:none; grid-template-columns: repeat(9, 1fr); gap:10px;">
+                {% for c in cursos %}
+                  {% set is_selected = (c.codigo in cursos_usuario) %}
+                  <div class="course-card {% if is_selected %}selected{% endif %}"
+                       data-codigo="{{ c.codigo }}"
+                       style="border:1px solid #ddd; border-radius:6px; padding:8px; text-align:center; cursor:pointer;">
+                    <div class="fw-bold small">{{ c.codigo }}</div>
+                    <div class="small text-muted">{{ c.nombre }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <input type="hidden" name="selected_courses" id="selected_courses">
+
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <a href="{{ url_for('perfil') }}" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+.course-card.selected {
+  background-color: #0d6efd15;
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 2px rgba(13,110,253,0.15);
+}
+
+@media (max-width: 1200px) {
+  .courses-grid { grid-template-columns: repeat(6, 1fr) !important; }
+}
+@media (max-width: 900px) {
+  .courses-grid { grid-template-columns: repeat(4, 1fr) !important; }
+}
+@media (max-width: 600px) {
+  .courses-grid { grid-template-columns: repeat(2, 1fr) !important; }
+}
+</style>
+
+<script>
+(function(){
+  const selector = document.getElementById("selectorCiclo");
+  const grids = document.querySelectorAll(".courses-grid");
+  const hidden = document.getElementById("selected_courses");
+  const form = document.getElementById("form-editar");
+
+  function mostrarCiclo(ciclo){
+    grids.forEach(g => {
+      g.style.display = (g.dataset.ciclo === ciclo) ? "grid" : "none";
+    });
+  }
+
+  selector.addEventListener("change", function(){
+    mostrarCiclo(this.value);
+  });
+
+  // Mostrar ciclo 1 por defecto
+  mostrarCiclo("1");
+
+  // Toggle selección
+  document.addEventListener("click", function(e){
+    const card = e.target.closest(".course-card");
+    if(!card) return;
+    card.classList.toggle("selected");
+    actualizarHidden();
+  });
+
+  function actualizarHidden(){
+    const seleccionados = Array.from(document.querySelectorAll(".course-card.selected"))
+      .map(el => el.dataset.codigo);
+    hidden.value = seleccionados.join(",");
+  }
+
+  form.addEventListener("submit", function(){
+    actualizarHidden();
+  });
+
+  // Inicializar hidden por si ya hay cursos
+  actualizarHidden();
+})();
+</script>
+
+{% endblock %}

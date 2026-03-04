@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Registro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header text-center">
+        <h4 class="mb-0">Registro de Estudiante</h4>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+
+          <div class="mb-3">
+            <label for="codigo" class="form-label">Código</label>
+            <input id="codigo" name="codigo" placeholder="Ej: 20230001" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre completo</label>
+            <input id="nombre" name="nombre" placeholder="Tu nombre" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label">Correo institucional</label>
+            <input id="email" name="email" type="email" placeholder="correo@universidad.edu" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <input id="password" name="password" type="password" placeholder="Crea una contraseña" class="form-control" required>
+          </div>
+
+          <button type="submit" class="btn btn-success w-100 mt-3">
+            Registrarse
+          </button>
+
+          <a href="{{ url_for('login_form') }}" class="btn btn-outline-secondary w-100 mt-2">
+            Volver al Login
+          </a>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

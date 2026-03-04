@@ -1,0 +1,10 @@
+codigo,nombre,email,password,rol,cursos,favoritos,deseados
+20230001,Ana Perez,ana@uni.edu,1234,estudiante,BMA01,978-1-1;978-2-2,
+admin01,Bib Admin,bib@uni.edu,admin,bibliotecario,,,
+20220963,Matias Salazar,matias@uni.edu.pe,matias123,estudiante,,,
+20150893,Alex Duran,alex@uni.edu.pe,alex123,estudiante,,,
+20254696I,ACOSTA APARICIO DAVID BRANDO,david.acosta.a@uni.pe,1111,estudiante,BMA01;BFI01;BMA03,,
+20242104G,BROCOS BARBARON YERSI ALDAIR,yersi.brocos.b@uni.pe,1111,estudiante,BFI05;BMA02;BQUI01,,
+20244613F,CHÁVEZ RAMÍREZ RUBÉN ANTONIO,ruben.chavez.r@uni.pe,1111,estudiante,BQUI01;BMA05;BMA02,,
+20234618H,COSAR SIMEON ALVARO ANDREW,alvaro.cosar.s@uni.pe,1111,estudiante,BFI03;BMA15;BMA05,,
+20230396H,DAVILA CHALLCO LENIN JOAQUIN,lenin.davila.c@uni.pe,1111,estudiante,BMA07;BFI06;BMA18,,

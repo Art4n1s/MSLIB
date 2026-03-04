@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header text-center">
+        <h4 class="mb-0">Iniciar Sesión</h4>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+          <div class="mb-3">
+            <label for="codigo" class="form-label">Código de usuario</label>
+            <input id="codigo" name="codigo" placeholder="Ej: 20230001" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <input id="password" name="password" type="password" placeholder="Tu contraseña" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 mt-3">Entrar</button>
+           <!-- 🔹 Botón Registrarse -->
+          <a href="{{ url_for('registro') }}" class="btn btn-outline-secondary w-100 mt-2">
+            Regístrate
+          </a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

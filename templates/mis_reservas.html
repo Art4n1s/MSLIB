@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="text-center mb-4">Mis reservas</h3>
+
+{% if reservas %}
+  <ul class="list-group">
+  {% for r in reservas %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      {{ r.titulo }}
+      <a href="{{ url_for('cancelar_reserva_web',id_reserva=r.id) }}"
+         class="btn btn-sm btn-danger">
+         Cancelar
+      </a>
+    </li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-center text-muted">
+    No tienes reservas activas.
+  </p>
+{% endif %}
+
+{% endblock %}

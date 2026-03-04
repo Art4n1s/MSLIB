@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- BUSCADOR -->
+<div class="mb-4">
+  <form method="GET" action="{{ url_for('home') }}">
+    <div class="input-group">
+      <input type="text"
+             name="q"
+             class="form-control"
+             placeholder="Buscar por título, autor o ISBN..."
+             value="{{ query }}">
+      <button class="btn btn-outline-primary" type="submit">
+        Buscar
+      </button>
+    </div>
+  </form>
+</div>
+
+
+<!-- RECOMENDACIONES -->
+{% if recomendaciones %}
+<div class="mb-5">
+
+  <h3 class="mb-3">Recomendaciones</h3>
+
+  <div id="recomendacionesCarousel"
+       class="carousel slide"
+       data-bs-ride="carousel">
+
+    <div class="carousel-inner">
+
+      {% for item in recomendaciones %}
+      <div class="carousel-item {% if loop.first %}active{% endif %}">
+
+        <div class="d-flex justify-content-center">
+          <div class="card text-center" style="width: 18rem;">
+
+            {% set img_path = "portadas/" ~ item["portada"] %}
+            {% set img_fallback = url_for('static', filename='portadas/no_disponible.png') %}
+
+            <img src="{{ url_for('static', filename=img_path) }}"
+                 class="card-img-top p-3"
+                 style="height:300px; object-fit:contain;"
+                 onerror="this.onerror=null;this.src='{{ img_fallback }}';">
+
+            <div class="card-body">
+              <h5 class="card-title">
+                <a href="{{ url_for('ver_libro', isbn=item["isbn"]) }}">
+                  {{ item["titulo"] }}
+                </a>
+              </h5>
+              <p class="text-muted">{{ item["autor"] }}</p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+      {% endfor %}
+
+    </div>
+
+    <!-- Controles -->
+    <button class="carousel-control-prev"
+            type="button"
+            data-bs-target="#recomendacionesCarousel"
+            data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+
+    <button class="carousel-control-next"
+            type="button"
+            data-bs-target="#recomendacionesCarousel"
+            data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+
+  </div>
+
+</div>
+{% endif %}
+
+
+<!-- CATÁLOGO -->
+<h3 class="mb-4 text-center">Catálogo</h3>
+
+<div class="row">
+{% for item in catalogo %}
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 text-center">
+
+      {% set img_path = "portadas/" ~ item["portada"] %}
+      {% set img_fallback = url_for('static', filename='portadas/no_disponible.png') %}
+
+      <img src="{{ url_for('static', filename=img_path) }}"
+           class="card-img-top p-3"
+           style="height:250px; object-fit:contain;"
+           onerror="this.onerror=null;this.src='{{ img_fallback }}';">
+
+      <div class="card-body">
+        <h5 class="card-title">
+          <a href="{{ url_for('ver_libro', isbn=item["isbn"]) }}">
+            {{ item["titulo"] }}
+          </a>
+        </h5>
+        <p class="text-muted">{{ item["autor"] }}</p>
+        <p><strong>Disponibles:</strong> {{ item["disponibles"] }}</p>
+
+        {% if usuario %}
+          {% if item["disponibles"] > 0 %}
+            <a href="{{ url_for('reservar_por_isbn', isbn=item["isbn"]) }}"
+               class="btn btn-primary">
+               Reservar copia
+            </a>
+          {% else %}
+            <button class="btn btn-secondary" disabled>
+              No disponible
+            </button>
+          {% endif %}
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+{% endfor %}
+</div>
+
+{% endblock %}

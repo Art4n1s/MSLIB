@@ -1,0 +1,5 @@
+id,idLibro,codigoUsuario,fechaInicio,fechaFin,estado,notificado_24h,notificado_3h,notificado_vencido
+1,2,20230001,2026-03-04T10:04:12.001305,2026-03-05T10:04:12.001305,devuelto,True,False,False
+2,2,20230001,2026-03-04T10:58:12.880138,2026-03-18T10:58:12.880138,devuelto,False,False,False
+3,3,20230001,2026-03-04T14:31:44.047812,2026-03-18T14:31:44.047812,devuelto,False,False,False
+4,4,20230001,2026-03-04T15:14:32.342749,2026-03-18T15:14:32.342749,devuelto,False,False,False

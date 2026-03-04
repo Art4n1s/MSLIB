@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Admin - Catálogo{% endblock %}
+{% block content %}
+<h3>Catálogo (Admin)</h3>
+
+<div class="mb-3">
+  <a href="{{ url_for('admin_catalogo_nuevo') }}" class="btn btn-success">Añadir libro</a>
+</div>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>ISBN</th>
+      <th>Título</th>
+      <th>Autor</th>
+      <th>Categoría</th>
+      <th>Disponible</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for l in libros %}
+    <tr>
+      <td>{{ l.id }}</td>
+      <td>{{ l.isbn }}</td>
+      <td>{{ l.titulo }}</td>
+      <td>{{ l.autor }}</td>
+      <td>{{ l.categoria }}</td>
+      <td>{{ "Sí" if l.disponibilidad else "No" }}</td>
+      <td>
+        <a class="btn btn-sm btn-primary" href="{{ url_for('admin_catalogo_editar', id_libro=l.id) }}">Editar</a>
+
+        <form method="post" action="{{ url_for('admin_catalogo_borrar', id_libro=l.id) }}" style="display:inline;">
+        <!-- dejamos el botón como button para que no haga submit inmediato y dispare el modal -->
+        <button type="button" class="btn btn-sm btn-danger btn-confirm-delete" 
+                data-title="{{ l.titulo }}" 
+                data-form-action="{{ url_for('admin_catalogo_borrar', id_libro=l.id) }}">
+            Borrar
+        </button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

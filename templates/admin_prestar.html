@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Prestar libro (Admin){% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h3>Prestar libro</h3>
+
+  <ul class="nav nav-tabs my-3" id="prestTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="desde-reserva-tab" data-bs-toggle="tab" data-bs-target="#desde-reserva" type="button">Desde reservas</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="directo-tab" data-bs-toggle="tab" data-bs-target="#directo" type="button">Prestar copia</button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- PESTAÑA 1: Reservas -->
+    <div class="tab-pane fade show active" id="desde-reserva" role="tabpanel">
+      {% if reservas %}
+        <div class="row row-cols-1 row-cols-md-2 g-3">
+          {% for r in reservas %}
+          <div class="col">
+            <div class="card h-100">
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ r.titulo }}</h5>
+                <p class="text-muted mb-1">ISBN: {{ r.isbn }}</p>
+                <div class="small text-muted mb-2">
+                  Reserva por <strong>{{ r.usuarioNombre }}</strong> ({{ r.codigoUsuario }})<br>
+                  {{ r.usuarioEmail }}<br>
+                  Reservado: {{ r.fechaReserva if r.fechaReserva else '-' }} • Vence: {{ r.fechaVencimiento if r.fechaVencimiento else '-' }}
+                </div>
+
+                <div class="mt-auto d-flex gap-2">
+                  <form method="post" action="{{ url_for('admin_prestar') }}">
+                    <input type="hidden" name="action" value="from_reserva">
+                    <input type="hidden" name="reserva_id" value="{{ r.id }}">
+                    <button type="submit" class="btn btn-success">Crear préstamo</button>
+                  </form>
+
+                    <form method="POST" action="{{ url_for('cancelar_reserva_web', id_reserva=r.id) }}"
+                        onsubmit="return confirm('¿Estás seguro de cancelar esta reserva?');">
+                        <button type="submit" class="btn btn-danger">
+                            Cancelar reserva
+                        </button>
+                    </form>
+
+                  <a class="btn btn-outline-primary" href="{{ url_for('ver_libro', isbn=r.isbn) }}">Ver libro</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="alert alert-info">No hay reservas activas.</div>
+      {% endif %}
+    </div>
+
+    <!-- PESTAÑA 2: Prestar copia directo -->
+    <div class="tab-pane fade" id="directo" role="tabpanel">
+      <div class="row">
+        <div class="col-md-6">
+          <form method="get" action="{{ url_for('admin_prestar') }}" class="mb-3">
+            <label class="form-label">Buscar por título</label>
+            <div class="input-group">
+              <input type="text" name="q_title" value="{{ q_title }}" class="form-control" placeholder="parte del título...">
+              <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+              <a class="btn btn-outline-secondary" href="{{ url_for('admin_prestar') }}">Borrar</a>
+            </div>
+          </form>
+
+          {% if copias %}
+            <div class="list-group mb-3" style="max-height: 450px; overflow:auto;">
+              {% for c in copias %}
+                <label class="list-group-item d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>{{ c.titulo }}</strong><br>
+                    <small class="text-muted">ISBN: {{ c.isbn }} — id: {{ c.id }}</small>
+                  </div>
+                  <input type="radio" name="selected_copy" value="{{ c.id }}" data-title="{{ c.titulo }}" class="copy-radio">
+                </label>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="alert alert-light">No hay copias disponibles para ese criterio.</div>
+          {% endif %}
+        </div>
+
+        <div class="col-md-6">
+          <form method="post" action="{{ url_for('admin_prestar') }}" id="form-prestar-directo">
+            <input type="hidden" name="action" value="direct">
+            <input type="hidden" name="id_libro" id="sel_copy_input">
+
+            <label class="form-label">Buscar usuario (filtrar)</label>
+            <input type="text" id="filter_user" class="form-control mb-2" placeholder="Escribe nombre o código para filtrar">
+
+            <div class="list-group mb-3" id="users_list" style="max-height:360px; overflow:auto;">
+              {% for u in usuarios %}
+              <label class="list-group-item">
+                <input type="radio" name="codigo_usuario" value="{{ u.codigo }}"> 
+                <strong>{{ u.nombre }}</strong> — <small class="text-muted">{{ u.codigo }}</small><br>
+                <small class="text-muted">{{ u.email }}</small>
+              </label>
+              {% endfor %}
+            </div>
+
+            <button class="btn btn-primary" id="btn-prestar-directo" type="submit">Prestar copia seleccionada</button>
+            <a class="btn btn-secondary" href="{{ url_for('admin_panel') }}">Volver</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Selección de copia: poner valor en hidden input
+  document.querySelectorAll('.copy-radio').forEach(radio=>{
+    radio.addEventListener('change', function(){
+      document.getElementById('sel_copy_input').value = this.value;
+    });
+  });
+
+  // Filtrado simple de usuarios cliente-side
+  document.getElementById('filter_user').addEventListener('input', function(){
+    const q = this.value.trim().toLowerCase();
+    document.querySelectorAll('#users_list label').forEach(label=>{
+      const text = label.innerText.toLowerCase();
+      label.style.display = text.indexOf(q) === -1 ? 'none' : '';
+    });
+  });
+
+  // Validación submit directo: asegurarnos copia y usuario seleccionados
+  document.getElementById('form-prestar-directo').addEventListener('submit', function(e){
+    const copyId = document.getElementById('sel_copy_input').value;
+    const userSelected = !!document.querySelector('input[name="codigo_usuario"]:checked');
+    if(!copyId){
+      e.preventDefault();
+      alert('Selecciona una copia primero (radio en columna izquierda).');
+      return;
+    }
+    if(!userSelected){
+      e.preventDefault();
+      alert('Selecciona un usuario de la lista.');
+      return;
+    }
+  });
+})();
+</script>
+
+{% endblock %}

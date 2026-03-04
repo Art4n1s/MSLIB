@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Mi perfil{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-md-8 col-lg-6">
+
+    <div class="card shadow border-0">
+      
+      <!-- Header visual -->
+      <div class="card-body text-center bg-light rounded-top pt-5 pb-4">
+        <div class="mb-3">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle shadow-sm" style="width: 80px; height: 80px; font-size: 2.5rem;">
+                {{ usuario.nombre[0] | upper }}
+            </div>
+        </div>
+        <h3 class="fw-bold">{{ usuario.nombre }}</h3>
+        <span class="badge bg-secondary rounded-pill">{{ (usuario.rol or "Estudiante") | capitalize }}</span>
+      </div>
+
+      <div class="card-body p-4">
+        
+        <div class="mb-4">
+            <h6 class="text-uppercase text-muted small fw-bold mb-3">Detalles de la cuenta</h6>
+            <div class="row g-0 mb-2">
+                <div class="col-4 text-secondary">Código:</div>
+                <div class="col-8 fw-medium">{{ usuario.codigo }}</div>
+            </div>
+            <div class="row g-0">
+                <div class="col-4 text-secondary">Email:</div>
+                <div class="col-8 fw-medium">{{ usuario.email }}</div>
+            </div>
+        </div>
+
+        {% if usuario.rol != 'bibliotecario' %}
+            <hr class="my-4">
+            <h6 class="text-uppercase text-muted small fw-bold mb-3">Cursos Matriculados</h6>
+            
+            {% if usuario.cursos %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for c in usuario.cursos %}
+                        <span class="badge bg-light text-dark border px-3 py-2">
+                            {{ c }}
+                        </span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-light text-center text-muted small">
+                    No hay cursos registrados.
+                </div>
+            {% endif %}
+        {% endif %}
+
+      </div>
+
+      <div class="card-footer bg-white p-3 d-flex justify-content-between align-items-center">
+        <a href="{{ url_for('perfil_cambiar_password') }}" class="text-decoration-none text-muted small">
+          Cambiar contraseña
+        </a>
+        <a href="{{ url_for('perfil_editar') }}" class="btn btn-primary">
+          Editar información
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
