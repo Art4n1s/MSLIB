@@ -62,3 +62,38 @@ Contiene:
 ---
 
 ## 📦 Estructura del Proyecto
+MSLIB/
+│
+├── app.py
+├── models/
+│   └── mslib.py
+├── templates/
+├── static/
+│   └── portadas/
+├── data/
+│   ├── usuarios.csv
+│   ├── libros.csv
+│   ├── prestamos.csv
+│   ├── reservas.csv
+│   ├── comentarios.csv
+│   ├── valoraciones.csv
+│   ├── buzones.csv
+│   └── cursos.csv
+
+▶ Cómo Ejecutar el Proyecto
+
+1️⃣ Clonar repositorio:
+git clone https://github.com/Art4n1s/MSLIB.git
+
+2️⃣ Crear entorno virtual (opcional):
+python -m venv entorno
+
+3️⃣ Instalar dependencias:
+pip install flask
+
+4️⃣ Ejecutar:
+python app.py
+
+5️⃣ Abrir navegador:
+http://127.0.0.1:5000
+
